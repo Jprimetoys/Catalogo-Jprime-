@@ -77,6 +77,7 @@ body {
   top: 10px;
   right: 0;
   width: 220px;
+  max-width: calc(100vw - 40px);
   padding: 7px;
   overflow: hidden;
   border: 1px solid rgba(0, 198, 255, 0.62);
@@ -101,6 +102,7 @@ body {
 .black-days-promo img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
   border-radius: 9px;
 }
@@ -836,7 +838,7 @@ body {
   .header {
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: 80px;
+    margin-bottom: 12px;
   }
 
   .logo {
@@ -852,7 +854,12 @@ body {
   }
 
   .black-days-promo {
-    width: 130px;
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: center;
+    width: min(130px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
     padding: 5px;
   }
 
