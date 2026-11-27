@@ -513,6 +513,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const panelContacto = document.querySelector(".contacto-final-opciones");
   const lightbox      = document.getElementById("lightbox");
   const lightboxImg   = document.getElementById("lightbox-img");
+  const lightboxName  = document.getElementById("lightbox-name");
+  const lightboxPrice = document.getElementById("lightbox-price");
+  const lightboxPrev  = document.getElementById("lightbox-prev");
+  const lightboxNext  = document.getElementById("lightbox-next");
+  const lightboxCounter = document.getElementById("lightbox-counter");
+  let lightboxImages = [];
+  let lightboxImageIndex = 0;
+
+  const mostrarImagenLightbox = index => {
+    lightboxImageIndex = (index + lightboxImages.length) % lightboxImages.length;
+    lightboxImg.src = lightboxImages[lightboxImageIndex];
+    lightboxCounter.textContent = `${lightboxImageIndex + 1} / ${lightboxImages.length}`;
+  };
 
   btnContacto.addEventListener("click", e => {
     e.stopPropagation();
@@ -535,10 +548,47 @@ document.addEventListener("DOMContentLoaded", () => {
   contenedor.addEventListener("click", e => {
     const imagen = e.target.closest(".img-producto");
     if (!imagen) return;
-    lightboxImg.src = imagen.dataset.largeSrc || imagen.src;
+    const tarjeta = imagen.closest(".card");
+    const imagenPrincipal = imagen.dataset.largeSrc || imagen.src;
+    lightboxImages = [imagenPrincipal];
+    if (imagen.dataset.hoverSrc && imagen.dataset.hoverSrc !== imagenPrincipal) {
+      lightboxImages.push(imagen.dataset.hoverSrc);
+    }
+    const imagenActual = imagen.currentSrc || imagen.src;
+    const indiceActual = lightboxImages.indexOf(imagenActual);
+    lightboxName.textContent = tarjeta.querySelector("h3").textContent;
+    lightboxPrice.replaceChildren();
+    tarjeta.querySelectorAll(".precio-original, .precio-descuento").forEach(precio => {
+      lightboxPrice.append(precio.cloneNode(true));
+    });
+    if (!lightboxPrice.childElementCount) {
+      const precio = Array.from(tarjeta.children).find(elemento => elemento.tagName === "P");
+      if (precio) lightboxPrice.append(precio.cloneNode(true));
+    }
+    lightboxPrev.classList.toggle("hidden", lightboxImages.length < 2);
+    lightboxNext.classList.toggle("hidden", lightboxImages.length < 2);
+    lightboxCounter.classList.toggle("hidden", lightboxImages.length < 2);
+    mostrarImagenLightbox(indiceActual >= 0 ? indiceActual : 0);
     lightboxImg.alt = imagen.alt || "Imagen del producto";
     lightbox.classList.remove("hidden");
   });
+
+  lightboxPrev.addEventListener("click", () => mostrarImagenLightbox(lightboxImageIndex - 1));
+  lightboxNext.addEventListener("click", () => mostrarImagenLightbox(lightboxImageIndex + 1));
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  lightboxImg.addEventListener("touchstart", e => {
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, { passive: true });
+
+  lightboxImg.addEventListener("touchend", e => {
+    const deltaX = e.changedTouches[0].clientX - touchStartX;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+    if (lightboxImages.length < 2 || Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    mostrarImagenLightbox(lightboxImageIndex + (deltaX < 0 ? 1 : -1));
+  }, { passive: true });
 
   lightbox.addEventListener("click", e => {
     if (e.target === lightbox) lightbox.classList.add("hidden");
@@ -546,6 +596,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("lightbox-close").addEventListener("click", () => {
     lightbox.classList.add("hidden");
+  });
+
+  document.addEventListener("keydown", e => {
+    if (lightbox.classList.contains("hidden")) return;
+    if (e.key === "Escape") lightbox.classList.add("hidden");
+    if (e.key === "ArrowLeft" && lightboxImages.length > 1) mostrarImagenLightbox(lightboxImageIndex - 1);
+    if (e.key === "ArrowRight" && lightboxImages.length > 1) mostrarImagenLightbox(lightboxImageIndex + 1);
   });
 
   document.addEventListener("click", e => {

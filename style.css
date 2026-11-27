@@ -37,10 +37,12 @@ body {
 }
 
 .header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 10px 0;
+  margin-bottom: 125px;
 }
 
 .logo-container {
@@ -68,6 +70,39 @@ body {
   white-space: nowrap;
   max-width: none;
   line-height: 1.3;
+}
+
+.black-days-promo {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  width: 220px;
+  padding: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 198, 255, 0.62);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(4, 8, 24, 0.98), rgba(13, 30, 58, 0.96));
+  box-shadow: 0 0 18px rgba(0, 140, 255, 0.24), inset 0 0 12px rgba(0, 198, 255, 0.08);
+}
+
+.black-days-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffd166;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(255, 180, 0, 0.45);
+}
+
+.black-days-promo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
 }
 
 .header h1 {
@@ -366,11 +401,13 @@ body {
   position: fixed;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.92);
   padding: 20px;
   z-index: 10000;
+  gap: 12px;
 }
 
 .lightbox.hidden {
@@ -379,14 +416,79 @@ body {
 
 .lightbox-img {
   width: 100%;
-  height: 100%;
+  height: calc(100% - 110px);
   max-width: 92vw;
-  max-height: 92vh;
-  min-width: 50vw;
-  min-height: 50vh;
+  max-height: 78vh;
   border-radius: 18px;
   box-shadow: 0 24px 68px rgba(0, 0, 0, 0.55);
   object-fit: contain;
+  touch-action: pan-y;
+}
+
+.lightbox-caption {
+  max-width: 92vw;
+  text-align: center;
+}
+
+.lightbox-caption h2 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.lightbox-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #7edbff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.lightbox-price p {
+  margin: 0;
+}
+
+.lightbox-price .precio-original {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
+  text-decoration: line-through;
+}
+
+.lightbox-counter {
+  display: block;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+  z-index: 10001;
+}
+
+.lightbox-nav:hover {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.lightbox-prev {
+  left: 20px;
+}
+
+.lightbox-next {
+  right: 20px;
 }
 
 .lightbox-close {
@@ -734,10 +836,29 @@ body {
   .header {
     flex-direction: column;
     align-items: flex-start;
+    margin-bottom: 80px;
   }
 
   .logo {
     width: 180px;
+  }
+
+  .logo-subtitle {
+    font-size: 11px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+  }
+
+  .black-days-promo {
+    width: 130px;
+    padding: 5px;
+  }
+
+  .black-days-label {
+    font-size: 9px;
+    letter-spacing: 0.04em;
   }
 
   .search-wrapper {
@@ -754,7 +875,8 @@ body {
   }
 
   #productos {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .contacto-final-opciones {
