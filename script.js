@@ -230,14 +230,21 @@ function mostrarProductos(lista) {
   contenedor.innerHTML = paginaLista.map(p => {
     const img      = transformarLinkDrive(p.imagen);
     const imgHover = transformarLinkDrive(p.imagenHover) || img;
-    const waMsg    = encodeURIComponent(`Quisiera comprar a "${p.nombre}"`);
-    const waLink   = `https://wa.me/${WA_NUMBER}?text=${waMsg}`;
 
     const tags = p.etiquetas ? p.etiquetas.split("-").map(t => t.trim().toLowerCase()).filter(Boolean) : [];
     const hasOff = tags.includes("off");
     const hasNovedad = tags.includes("novedad");
     const isMasterpiece = tags.includes("masterpiece");
     const cardClass = `card${isMasterpiece ? " masterpiece" : ""}`;
+    const precioFinal = hasOff
+      ? Math.round(precioNumero(p) * 0.9)
+      : precioNumero(p);
+    const waMsg = encodeURIComponent([
+      `Quisiera comprar "${p.nombre}"`,
+      `Precio: $${formatearPrecio(precioFinal)} COP`,
+      img ? `Imagen: ${img}` : ""
+    ].filter(Boolean).join("\n"));
+    const waLink = `https://wa.me/${WA_NUMBER}?text=${waMsg}`;
 
     const badgesHTML = tags
       .filter(tag => ETIQUETAS_VISIBLES.has(tag))
@@ -247,10 +254,9 @@ function mostrarProductos(lista) {
     let precioHTML;
     if (hasOff) {
       const original = precioNumero(p);
-      const conDesc  = Math.round(original * 0.9);
       precioHTML = `
         <p class="precio-original">$${formatearPrecio(original)}</p>
-        <p class="precio-descuento">$${formatearPrecio(conDesc)}<span class="badge-off">-10%</span></p>
+        <p class="precio-descuento">$${formatearPrecio(precioFinal)}<span class="badge-off">-10%</span></p>
       `;
     } else if (hasNovedad) {
       precioHTML = `<p>$${formatearPrecio(precioNumero(p))}</p>`;
